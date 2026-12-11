@@ -1,0 +1,45 @@
+.github/workflows/main.yml
+
+name: ADVANI SUB ALIGNER PRO APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Check project files
+        run: |
+          echo "Checking Android project..."
+          find . -maxdepth 4 -type f | sort
+
+      - name: Build APK
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            echo "Android Gradle project not found."
+            echo "The project ZIP must be extracted and its Android files uploaded."
+            exit 1
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ADVANI-SUB-ALIGNER-PRO-APK
+          path: app/build/outputs/apk/debug/*.apk
